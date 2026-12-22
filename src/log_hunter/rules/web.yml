@@ -1,0 +1,96 @@
+# Web server rules (nginx / Apache combined access log).
+# Fields: src_ip, method, path, path_decoded (URL-decoded twice), status, size,
+#         referer, user_agent
+# Attack rules use a threshold of 1 with group_by so that many requests from one
+# client are folded into a single alert instead of one alert per request.
+rules:
+  - id: LH-WEB-001
+    title: SQL injection attempt
+    severity: high
+    source: web
+    mitre:
+      technique: T1190
+      name: Exploit Public-Facing Application
+      tactic: initial-access
+    description: Request contains SQL injection patterns (UNION SELECT, tautologies, time-based payloads).
+    recommendation: Check whether any of these requests got a 200 with an unusual response size; make sure the app uses parameterised queries; add WAF rules and block the source.
+    match:
+      path_decoded: {regex: '(?i)\bunion\b[\s/*+]{1,20}(?:all[\s/*+]{1,20})?select\b|''\s{0,5}(?:or|and)\s{1,5}''?\w{1,10}''?\s{0,5}=\s{0,5}''?\w|\b(?:sleep|benchmark|pg_sleep)\s{0,5}\(|\bwaitfor\s{1,5}delay\b|information_schema|;\s{0,5}drop\s{1,5}table\b|\bor\s{1,5}1\s{0,5}=\s{0,5}1\b'}
+    correlation:
+      type: threshold
+      group_by: src_ip
+      count: 1
+      window: 10m
+
+  - id: LH-WEB-002
+    title: Cross-site scripting (XSS) attempt
+    severity: medium
+    source: web
+    mitre:
+      technique: T1190
+      name: Exploit Public-Facing Application
+      tactic: initial-access
+    description: Request contains script tags, javascript URLs or HTML event handlers.
+    recommendation: Make sure output is encoded and a Content-Security-Policy is set; block the source if it keeps probing.
+    match:
+      path_decoded: {regex: '(?i)<\s{0,5}/?\s{0,5}script\b|javascript\s{0,5}:|\bon(?:error|load|mouseover|focus|click|toggle)\s{0,5}=|document\.cookie|\balert\s{0,5}\(|<\s{0,5}(?:svg|iframe|img)\b'}
+    correlation:
+      type: threshold
+      group_by: src_ip
+      count: 1
+      window: 10m
+
+  - id: LH-WEB-003
+    title: Path traversal / local file inclusion attempt
+    severity: high
+    source: web
+    mitre:
+      technique: T1190
+      name: Exploit Public-Facing Application
+      tactic: initial-access
+    description: Request tries to escape the web root (../) or read sensitive system files.
+    recommendation: Look for 200 responses to these requests; validate file paths against an allow-list and run the web server with least privilege.
+    match:
+      path_decoded: {regex: '(?i)(?:\.\.[/\\]){2,}|/etc/(?:passwd|shadow|hosts)\b|\bwin\.ini\b|\bboot\.ini\b|/proc/self/|php://(?:filter|input)|\bfile://'}
+    correlation:
+      type: threshold
+      group_by: src_ip
+      count: 1
+      window: 10m
+
+  - id: LH-WEB-004
+    title: Vulnerability scanner user-agent
+    severity: medium
+    source: web
+    mitre:
+      technique: T1595.002
+      name: "Active Scanning: Vulnerability Scanning"
+      tactic: reconnaissance
+    description: The client identifies itself as a known scanning tool.
+    recommendation: Block or rate-limit the source; check whether later requests from it hit real endpoints. Remember the user-agent is trivial to fake.
+    match:
+      user_agent:
+        contains_any: [sqlmap, nikto, nmap, masscan, zgrab, gobuster, dirbuster, wpscan, nuclei, ffuf, feroxbuster, acunetix, nessus, openvas, wfuzz, hydra]
+    correlation:
+      type: threshold
+      group_by: src_ip
+      count: 1
+      window: 30m
+
+  - id: LH-WEB-005
+    title: Burst of 404 responses (content discovery)
+    severity: medium
+    source: web
+    mitre:
+      technique: T1595.002
+      name: "Active Scanning: Vulnerability Scanning"
+      tactic: reconnaissance
+    description: One client requested many non-existent paths quickly - directory brute forcing or a scanner.
+    recommendation: Rate-limit or block the source; review which paths returned 200 in the same period.
+    match:
+      status: 404
+    correlation:
+      type: threshold
+      group_by: src_ip
+      count: 20
+      window: 60s

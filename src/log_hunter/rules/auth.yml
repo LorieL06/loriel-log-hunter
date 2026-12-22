@@ -1,0 +1,119 @@
+# Linux authentication rules (auth.log / secure).
+# Event types produced by the auth parser:
+#   ssh_failed, ssh_accepted, ssh_invalid_user, sudo_command, sudo_failure,
+#   user_created, group_member_added
+rules:
+  - id: LH-AUTH-001
+    title: SSH brute force
+    severity: high
+    source: auth
+    mitre:
+      technique: T1110.001
+      name: "Brute Force: Password Guessing"
+      tactic: credential-access
+    description: Many failed SSH logins from one source in a short time - a password guessing attack.
+    recommendation: Block the source IP at the firewall, use fail2ban, disable password login (keys only) and root login over SSH.
+    match:
+      event_type: ssh_failed
+    correlation:
+      type: threshold
+      group_by: src_ip
+      count: 5
+      window: 60s
+
+  - id: LH-AUTH-002
+    title: Successful SSH login after repeated failures
+    severity: critical
+    source: auth
+    mitre:
+      technique: T1078
+      name: Valid Accounts
+      tactic: initial-access
+    description: A source that just failed many logins then logged in successfully - the guessed password probably worked.
+    recommendation: Treat the account as compromised - lock it, rotate its credentials, review its session (commands, new keys in authorized_keys, cron jobs) and isolate the host if needed.
+    correlation:
+      type: sequence
+      group_by: src_ip
+      window: 10m
+      steps:
+        - match: {event_type: ssh_failed}
+          min_count: 5
+        - match: {event_type: ssh_accepted}
+
+  - id: LH-AUTH-003
+    title: Root shell opened via sudo
+    severity: medium
+    source: auth
+    mitre:
+      technique: T1548.003
+      name: "Abuse Elevation Control Mechanism: Sudo and Sudo Caching"
+      tactic: privilege-escalation
+    description: A user started an interactive root shell (bash, sh, su -) through sudo instead of running a single command.
+    recommendation: Confirm the activity with the user; restrict sudoers to the specific commands each role needs and log full sessions (sudo log_output).
+    entity: user
+    match:
+      event_type: sudo_command
+      target_user: root
+      command: {regex: '(?:^|/)(?:ba|z|da|k|c|tc|fi)?sh(?:\s|$)|(?:^|/)su(?:\s|$)|\s-[is](?:\s|$)'}
+
+  - id: LH-AUTH-004
+    title: Repeated sudo authentication failures
+    severity: medium
+    source: auth
+    mitre:
+      technique: T1548.003
+      name: "Abuse Elevation Control Mechanism: Sudo and Sudo Caching"
+      tactic: privilege-escalation
+    description: Several failed sudo password attempts by one user - someone may be guessing the password of a logged-in account.
+    recommendation: Check who owns the session (TTY, source of the login) and whether the user really typed the wrong password; lock the account if not.
+    match:
+      event_type: sudo_failure
+    correlation:
+      type: threshold
+      group_by: user
+      count: 3
+      window: 10m
+
+  - id: LH-AUTH-005
+    title: User not in sudoers tried to use sudo
+    severity: high
+    source: auth
+    mitre:
+      technique: T1548.003
+      name: "Abuse Elevation Control Mechanism: Sudo and Sudo Caching"
+      tactic: privilege-escalation
+    description: An account without sudo rights attempted privilege escalation - typical right after an attacker lands on a low-privileged account.
+    recommendation: Review recent activity of this account and how it logged in; reset its password if the attempt was not expected.
+    entity: user
+    match:
+      event_type: sudo_failure
+      reason: {contains: NOT in sudoers}
+
+  - id: LH-AUTH-006
+    title: Local account created
+    severity: medium
+    source: auth
+    mitre:
+      technique: T1136.001
+      name: "Create Account: Local Account"
+      tactic: persistence
+    description: A new local user account was created - attackers add accounts to keep access.
+    recommendation: Verify the account against a change ticket; if unknown, disable it and find which session ran useradd.
+    entity: user
+    match:
+      event_type: user_created
+
+  - id: LH-AUTH-007
+    title: User added to a privileged group
+    severity: high
+    source: auth
+    mitre:
+      technique: T1098
+      name: Account Manipulation
+      tactic: persistence
+    description: An account was added to an admin group (sudo, wheel, adm, root, docker) and so gained elevated rights.
+    recommendation: Confirm the change was approved; remove the membership and audit the account if not.
+    entity: user
+    match:
+      event_type: group_member_added
+      group: [sudo, wheel, adm, root, admin, docker, lxd]

@@ -1,0 +1,82 @@
+# Windows Security log rules (JSON export, see README).
+# Fields: event_id, user, subject_user, src_ip, group, computer, logon_type
+rules:
+  - id: LH-WIN-001
+    title: Windows logon failure burst (4625)
+    severity: high
+    source: winjson
+    mitre:
+      technique: T1110
+      name: Brute Force
+      tactic: credential-access
+    description: Many failed logons (event 4625) from one source address in a short time.
+    recommendation: Block the source, check account lockout policy, and look for a 4624 success from the same address.
+    match:
+      event_id: 4625
+    correlation:
+      type: threshold
+      group_by: src_ip
+      count: 5
+      window: 2m
+
+  - id: LH-WIN-002
+    title: Windows logon success after failures (4625 -> 4624)
+    severity: critical
+    source: winjson
+    mitre:
+      technique: T1078
+      name: Valid Accounts
+      tactic: initial-access
+    description: A source with many failed logons then logged on successfully.
+    recommendation: Treat the account as compromised - disable it, reset the password, and review what the session did.
+    correlation:
+      type: sequence
+      group_by: src_ip
+      window: 10m
+      steps:
+        - match: {event_id: 4625}
+          min_count: 5
+        - match: {event_id: 4624}
+
+  - id: LH-WIN-003
+    title: Windows user account created (4720)
+    severity: medium
+    source: winjson
+    mitre:
+      technique: T1136.001
+      name: "Create Account: Local Account"
+      tactic: persistence
+    description: A user account was created.
+    recommendation: Check the account against change records; disable it and investigate the creating account (subject_user) if unknown.
+    entity: user
+    match:
+      event_id: 4720
+
+  - id: LH-WIN-004
+    title: Member added to a privileged group (4728/4732/4756)
+    severity: high
+    source: winjson
+    mitre:
+      technique: T1098
+      name: Account Manipulation
+      tactic: persistence
+    description: An account was added to an administrative security group.
+    recommendation: Confirm the change was approved; remove the member and review the actions of subject_user if not.
+    entity: user
+    match:
+      event_id: [4728, 4732, 4756]
+      group: {regex: '(?i)^(?:administrators|domain admins|enterprise admins|schema admins|backup operators|remote desktop users|account operators|server operators|dnsadmins)$'}
+
+  - id: LH-WIN-005
+    title: Security audit log cleared (1102)
+    severity: critical
+    source: winjson
+    mitre:
+      technique: T1070.001
+      name: "Indicator Removal: Clear Windows Event Logs"
+      tactic: defense-evasion
+    description: The Security event log was cleared - attackers do this to hide their tracks.
+    recommendation: Investigate immediately; recover logs from your SIEM/forwarder, and find who cleared it (subject_user) and from which session.
+    entity: subject_user
+    match:
+      event_id: 1102
