@@ -1,5 +1,3 @@
-"""Shared helpers for parsers: safe line reading, statistics, time zones."""
-
 from __future__ import annotations
 
 import gzip
@@ -13,22 +11,16 @@ from pathlib import Path
 from typing import IO
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-# Lines longer than this are skipped (and counted) instead of being processed.
-# It bounds memory per line and the work any regex can do on attacker-controlled input.
 MAX_LINE_LENGTH = 8192
 
 
 class Skip(Enum):
-    """Why a line did not produce an event."""
-
-    MALFORMED = "malformed"  # does not look like this log format at all
-    IGNORED = "ignored"  # valid line, but nothing security relevant in it
+    MALFORMED = "malformed"
+    IGNORED = "ignored"
 
 
 @dataclass
 class ParseStats:
-    """Per-file counters, shown in reports so nothing is silently dropped."""
-
     file: str
     log_type: str
     lines: int = 0
@@ -36,7 +28,7 @@ class ParseStats:
     ignored: int = 0
     malformed: int = 0
     too_long: int = 0
-    malformed_examples: list[int] = field(default_factory=list)  # first few line numbers
+    malformed_examples: list[int] = field(default_factory=list)
 
     @property
     def skipped(self) -> int:
@@ -67,10 +59,8 @@ class ParseStats:
 
 @dataclass
 class ParseOptions:
-    """Settings that parsers need for timestamps without a year or zone."""
-
-    year: int | None = None  # auth.log has no year; None = guess (see auth.py)
-    tz: tzinfo = UTC  # zone for timestamps that carry no offset
+    year: int | None = None
+    tz: tzinfo = UTC
     now: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
@@ -78,7 +68,6 @@ _OFFSET_RE = re.compile(r"^(?:UTC)?([+-])(\d{1,2}):?(\d{2})?$")
 
 
 def parse_tz(name: str) -> tzinfo:
-    """Turn ``UTC``, ``+03:00`` or an IANA name like ``Europe/Istanbul`` into a tzinfo."""
     name = name.strip()
     if name.upper() in {"UTC", "Z", "GMT"}:
         return UTC
@@ -94,18 +83,12 @@ def parse_tz(name: str) -> tzinfo:
 
 
 def open_text(path: Path) -> IO[str]:
-    """Open a log file as text; ``.gz`` files (logrotate output) are decompressed on the fly."""
     if path.suffix == ".gz":
         return io.TextIOWrapper(gzip.open(path, "rb"), encoding="utf-8", errors="replace")
     return path.open("r", encoding="utf-8", errors="replace")
 
 
 def iter_lines(handle: IO[str], stats: ParseStats) -> Iterator[tuple[int, str]]:
-    """Yield ``(line_no, line)`` without ever holding more than MAX_LINE_LENGTH chars.
-
-    ``readline(limit)`` returns at most `limit` characters, so a 2 GB line with no
-    newline cannot exhaust memory: we read it in chunks, discard it and count it.
-    """
     line_no = 0
     while True:
         chunk = handle.readline(MAX_LINE_LENGTH + 1)
@@ -114,7 +97,6 @@ def iter_lines(handle: IO[str], stats: ParseStats) -> Iterator[tuple[int, str]]:
         line_no += 1
         stats.lines += 1
         if len(chunk) > MAX_LINE_LENGTH and not chunk.endswith("\n"):
-            # Oversized line: drain the rest of it.
             while chunk and not chunk.endswith("\n"):
                 chunk = handle.readline(MAX_LINE_LENGTH + 1)
             stats.too_long += 1

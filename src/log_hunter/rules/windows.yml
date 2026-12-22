@@ -1,5 +1,3 @@
-# Windows Security log rules (JSON export, see README).
-# Fields: event_id, user, subject_user, src_ip, group, computer, logon_type
 rules:
   - id: LH-WIN-001
     title: Windows logon failure burst (4625)

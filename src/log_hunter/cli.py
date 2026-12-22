@@ -1,11 +1,3 @@
-"""Command line interface: ``log-hunter scan ...`` and ``log-hunter rules``.
-
-Exit codes:
-    0  scan finished, no alert at or above ``--fail-on``
-    1  scan finished, at least one alert at or above ``--fail-on`` (handy in CI)
-    2  usage or input error (bad arguments, unreadable file, invalid rule)
-"""
-
 from __future__ import annotations
 
 import argparse

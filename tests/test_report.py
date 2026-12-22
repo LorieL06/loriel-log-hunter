@@ -109,7 +109,6 @@ def test_markdown(result: ScanResult) -> None:
     assert "[T1110.001](https://attack.mitre.org/techniques/T1110/001/)" in md
     assert "Evidence (first 9 and most recent of 14)" in md
     assert "fail2ban" in md
-    # critical alerts come first in the detail section
     assert md.index("### 3.1 [CRITICAL]") < md.index("[HIGH]", md.index("## 3. Alerts"))
 
 
@@ -138,7 +137,7 @@ def test_navigator_layer(result: ScanResult) -> None:
     crit = next(t for t in layer["techniques"] if t["techniqueID"] == "T1070.001")
     assert crit["color"] == "#d62828"
     assert layer["gradient"]["maxValue"] == 3
-    json.dumps(layer)  # serialisable
+    json.dumps(layer)
 
 
 def test_navigator_empty() -> None:

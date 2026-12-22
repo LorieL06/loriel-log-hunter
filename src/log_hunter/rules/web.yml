@@ -1,8 +1,3 @@
-# Web server rules (nginx / Apache combined access log).
-# Fields: src_ip, method, path, path_decoded (URL-decoded twice), status, size,
-#         referer, user_agent
-# Attack rules use a threshold of 1 with group_by so that many requests from one
-# client are folded into a single alert instead of one alert per request.
 rules:
   - id: LH-WEB-001
     title: SQL injection attempt

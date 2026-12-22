@@ -1,5 +1,3 @@
-"""Core data types shared by parsers, the rule engine and the reporters."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -7,13 +5,10 @@ from datetime import datetime
 from enum import IntEnum
 from typing import Any
 
-# Raw lines kept as evidence are shortened to this many characters.
 EVIDENCE_MAX_CHARS = 500
 
 
 class Severity(IntEnum):
-    """Alert severity. IntEnum so severities can be compared with < and >=."""
-
     INFO = 0
     LOW = 1
     MEDIUM = 2
@@ -34,23 +29,16 @@ class Severity(IntEnum):
 
 @dataclass(slots=True)
 class Event:
-    """One normalised log record.
-
-    Every parser turns its own format into this shape, so the rule engine never
-    needs to know whether a record came from auth.log, nginx or Windows.
-    """
-
-    timestamp: datetime  # always timezone-aware
-    source: str  # "auth", "web" or "winjson"
-    event_type: str  # e.g. "ssh_failed", "http_request", "win_4625"
+    timestamp: datetime
+    source: str
+    event_type: str
     fields: dict[str, Any]
-    raw: str  # original line (shortened), used as evidence
+    raw: str
     file: str
     line_no: int
-    count: int = 1  # >1 for syslog "message repeated N times" lines
+    count: int = 1
 
     def get(self, name: str) -> Any:
-        """Look up a field; `event_type` and `source` are available as fields too."""
         if name == "event_type":
             return self.event_type
         if name == "source":
@@ -68,8 +56,6 @@ class Evidence:
 
 @dataclass(slots=True)
 class Alert:
-    """A rule hit, possibly aggregating many events (e.g. 40 failed logins)."""
-
     rule_id: str
     title: str
     severity: Severity
@@ -87,7 +73,6 @@ class Alert:
 
     @property
     def entity(self) -> str:
-        """Human readable "who" of the alert, e.g. ``src_ip=203.0.113.50``."""
         if self.group_by:
             return f"{self.group_by}={self.group_value}"
         return "-"

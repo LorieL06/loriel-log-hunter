@@ -1,5 +1,3 @@
-"""Log parsers. Each one turns a file into a stream of normalised :class:`Event` objects."""
-
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
@@ -22,7 +20,6 @@ __all__ = ["LOG_TYPES", "PARSERS", "ParseOptions", "ParseStats", "detect_type", 
 
 
 def detect_type(path: Path, sample_lines: int = 20) -> str | None:
-    """Guess the log type from the first non-empty lines; None if nothing matches."""
     with open_text(path) as handle:
         lines: list[str] = []
         for _ in range(sample_lines * 5):
@@ -48,7 +45,6 @@ def detect_type(path: Path, sample_lines: int = 20) -> str | None:
 
 
 def iter_input_files(target: Path) -> list[Path]:
-    """A single file, or every non-hidden regular file below a directory (sorted)."""
     if target.is_file():
         return [target]
     if target.is_dir():

@@ -69,9 +69,8 @@ def test_threshold_window_boundary_is_inclusive() -> None:
 
 def test_threshold_slides_window() -> None:
     rule = threshold_rule(count=3, window="60s")
-    # 0 and 50 fall out of the window by the time 115 and 120 arrive -> alert from 100,115,120
     [alert] = evaluate(rule, fails([0, 50, 100, 115, 120]))
-    assert alert.count == 3 and alert.first_seen.second == 40  # T0+100s = 10:01:40
+    assert alert.count == 3 and alert.first_seen.second == 40
 
 
 def test_threshold_groups_are_independent() -> None:
@@ -90,7 +89,7 @@ def test_threshold_extends_ongoing_alert_then_restarts() -> None:
 
 def test_threshold_uses_repeat_counts_and_missing_group() -> None:
     rule = threshold_rule(count=4)
-    [alert] = evaluate(rule, [make_event(0, count=4)])  # no src_ip field
+    [alert] = evaluate(rule, [make_event(0, count=4)])
     assert alert.count == 4 and alert.group_value == "-"
 
 
@@ -199,7 +198,7 @@ def test_engine_filters_and_orders() -> None:
     assert engine.events_seen == 4
     assert len(engine.candidates["BF"]) == 2 and len(engine.candidates["SEQ"]) == 3
     alerts = engine.finish()
-    assert [a.rule_id for a in alerts] == ["SEQ", "BF"]  # same first_seen: higher severity first
+    assert [a.rule_id for a in alerts] == ["SEQ", "BF"]
 
 
 def test_scan_samples_triggers_every_bundled_rule(samples) -> None:
@@ -211,7 +210,6 @@ def test_scan_samples_triggers_every_bundled_rule(samples) -> None:
     assert {s.log_type for s in result.stats} == {"auth", "web", "winjson"}
     assert sum(s.skipped for s in result.stats) == 4
     assert result.count_at_least(Severity.CRITICAL) == 3
-    # benign noise must stay quiet
     entities = {a.entity for a in result.alerts}
     assert not any("198.51.100." in e for e in entities)
     assert "user=CN=Carol,OU=Staff,DC=corp,DC=example" not in entities

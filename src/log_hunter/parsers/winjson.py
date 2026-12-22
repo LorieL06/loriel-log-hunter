@@ -1,27 +1,3 @@
-"""Parser for Windows Security events exported to JSON.
-
-Supported input (documented shape)
-----------------------------------
-The file is either a JSON **array** of event objects, a single object, or **JSON Lines**
-(one object per line, which is streamed and recommended for big exports). Produce it with::
-
-    Get-WinEvent -FilterHashtable @{LogName='Security'} -MaxEvents 5000 |
-        Select-Object Id, TimeCreated, MachineName, Message, Properties |
-        ConvertTo-Json -Depth 4 | Out-File security.json -Encoding utf8
-
-Each object may use these keys (the first one found wins):
-
-* event id:   ``Id`` | ``EventID`` | ``EventId``
-* time:       ``TimeCreated`` | ``TimeGenerated`` - ISO 8601 string, ``/Date(ms)/``
-  (Windows PowerShell 5.1) or an object with a ``value`` key holding either
-* computer:   ``MachineName`` | ``Computer``
-* details:    ``EventData`` (dict of named fields, e.g. ``TargetUserName``, ``IpAddress``) -
-  the most reliable form; else ``Properties`` (list of ``{"Value": ...}``, mapped by
-  position for the event ids we use); else the text of ``Message``.
-
-Times without an offset are interpreted in ``--tz`` (default UTC).
-"""
-
 from __future__ import annotations
 
 import json
@@ -34,11 +10,8 @@ from typing import Any
 from ..models import EVIDENCE_MAX_CHARS, Event
 from .base import MAX_LINE_LENGTH, ParseOptions, ParseStats, Skip, open_text
 
-# Whole-file JSON (arrays) must be loaded at once; refuse anything absurdly large.
 MAX_JSON_DOCUMENT_BYTES = 256 * 1024 * 1024
 
-# Positional layout of `Properties` for the event ids the shipped rules use
-# (from the Windows event schemas). Only the fields we need are listed.
 PROPERTY_MAP: dict[int, dict[str, int]] = {
     4624: {"SubjectUserName": 1, "TargetUserName": 5, "LogonType": 8, "IpAddress": 18},
     4625: {"SubjectUserName": 1, "TargetUserName": 5, "LogonType": 10, "IpAddress": 19},
@@ -85,7 +58,6 @@ def _clean(value: Any) -> str:
 
 
 def extract_data(rec: dict[str, Any], event_id: int) -> dict[str, str]:
-    """Return named event fields from EventData, Properties or Message (in that order)."""
     data = rec.get("EventData")
     if isinstance(data, dict):
         return {str(k): _clean(v) for k, v in data.items()}
@@ -107,7 +79,6 @@ def extract_data(rec: dict[str, Any], event_id: int) -> dict[str, str]:
         names = [n.strip() for n in ACCOUNT_NAME_RE.findall(msg)]
         if names:
             out["SubjectUserName"] = names[0]
-            # The last real "Account Name" is the target (new logon / failed account / new user).
             real = [n for n in names[1:] if n and n != "-"]
             out["TargetUserName"] = real[-1] if real else "-"
             if event_id in GROUP_EVENTS:
@@ -144,7 +115,6 @@ def normalise(rec: Any, idx: int, file: str, opts: ParseOptions) -> Event | Skip
         "src_ip": data.get("IpAddress", "") or "-",
     }
     if event_id in GROUP_EVENTS:
-        # For group-membership events TargetUserName is the *group*.
         member = data.get("MemberName", "")
         fields["group"] = data.get("TargetUserName", "")
         fields["user"] = member if member not in {"", "-"} else data.get("MemberSid", "")
@@ -161,7 +131,6 @@ def normalise(rec: Any, idx: int, file: str, opts: ParseOptions) -> Event | Skip
 
 
 def _records(path: Path, stats: ParseStats) -> Iterator[tuple[int, Any]]:
-    """Yield ``(record_no, object)``; streams JSON Lines, loads arrays whole (size-capped)."""
     with open_text(path) as handle:
         head = handle.read(1)
         while head and head.isspace():
@@ -174,7 +143,7 @@ def _records(path: Path, stats: ParseStats) -> Iterator[tuple[int, Any]]:
                 first_obj = json.loads(first_line)
             except json.JSONDecodeError:
                 first_obj = None
-            if first_obj is not None:  # JSON Lines: stream it
+            if first_obj is not None:
                 stats.lines += 1
                 yield 1, first_obj
                 no = 1

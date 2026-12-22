@@ -1,5 +1,3 @@
-"""Output formats: terminal table, JSON, Markdown incident report, ATT&CK Navigator layer."""
-
 from __future__ import annotations
 
 import json
@@ -13,7 +11,6 @@ from .models import Alert, Severity
 
 
 def fmt_time(ts: datetime) -> str:
-    """All report times are shown in UTC so alerts from different logs line up."""
     return ts.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%SZ")
 
 
@@ -32,9 +29,6 @@ def summary(result: ScanResult, alerts: list[Alert]) -> dict[str, Any]:
         "skipped_lines": sum(s.skipped for s in result.stats),
         "techniques": sorted({a.technique for a in alerts}),
     }
-
-
-# --------------------------------------------------------------------------- table
 
 
 def _truncate(text: str, width: int) -> str:
@@ -76,9 +70,6 @@ def render_table(result: ScanResult, alerts: list[Alert]) -> str:
     return "\n".join(out) + "\n"
 
 
-# --------------------------------------------------------------------------- json
-
-
 def render_json(result: ScanResult, alerts: list[Alert]) -> str:
     doc = {
         "tool": "loriel-log-hunter",
@@ -91,20 +82,15 @@ def render_json(result: ScanResult, alerts: list[Alert]) -> str:
     return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
 
 
-# --------------------------------------------------------------------------- markdown
-
-
-# Lookalike for "`" (U+02CB). Log lines are attacker controlled; swapping backticks stops
-# them from closing a Markdown code span or fence and injecting content into the report.
-SAFE_BACKTICK = "\u02cb"
+BACKTICK_LOOKALIKE = "\u02cb"
 
 
 def _md_cell(text: str) -> str:
-    return text.replace("|", "\\|").replace("\n", " ").replace("`", SAFE_BACKTICK)
+    return text.replace("|", "\\|").replace("\n", " ").replace("`", BACKTICK_LOOKALIKE)
 
 
 def _code_block(lines: list[str]) -> str:
-    body = "\n".join(line.replace("`", SAFE_BACKTICK) for line in lines)
+    body = "\n".join(line.replace("`", BACKTICK_LOOKALIKE) for line in lines)
     return f"```text\n{body}\n```"
 
 
@@ -220,8 +206,6 @@ def render_markdown(result: ScanResult, alerts: list[Alert], generated: datetime
     return "\n".join(md)
 
 
-# --------------------------------------------------------------------------- navigator
-
 SEVERITY_COLORS = {
     Severity.INFO: "#d9d9d9",
     Severity.LOW: "#ffe766",
@@ -232,10 +216,6 @@ SEVERITY_COLORS = {
 
 
 def navigator_layer(alerts: list[Alert], name: str = "loriel-log-hunter findings") -> dict[str, Any]:
-    """Build an ATT&CK Navigator layer: one entry per (technique, tactic) that was hit.
-
-    Score = number of alerts; colour = worst severity seen for that technique.
-    """
     grouped: dict[tuple[str, str], list[Alert]] = defaultdict(list)
     for a in alerts:
         grouped[(a.technique, a.tactic)].append(a)

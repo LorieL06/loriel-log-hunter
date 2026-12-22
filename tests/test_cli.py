@@ -24,7 +24,7 @@ def test_fail_on_levels(capsys) -> None:
     assert main([*ARGS, "--fail-on", "never"]) == EXIT_OK
     assert main([*ARGS, "--fail-on", "critical"]) == EXIT_ALERTS
     web_only = ["scan", "-i", str(SAMPLES / "access.log"), "--fail-on", "critical"]
-    assert main(web_only) == EXIT_OK  # web sample has no critical alerts
+    assert main(web_only) == EXIT_OK
 
 
 def test_min_severity_filter(capsys) -> None:
@@ -108,7 +108,7 @@ def test_custom_rules_dir(tmp_path: Path, capsys) -> None:
         "    match: {status: 404}\n"
     )
     code = main(["scan", "-i", str(SAMPLES / "access.log"), "-r", str(tmp_path), "-f", "json"])
-    assert code == EXIT_OK  # only low alerts, default --fail-on is high
+    assert code == EXIT_OK
     doc = json.loads(capsys.readouterr().out)
     assert {a["rule_id"] for a in doc["alerts"]} == {"MY-1"}
 

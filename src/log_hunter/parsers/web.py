@@ -1,12 +1,3 @@
-"""Parser for nginx / Apache access logs in the "combined" (or "common") format.
-
-Example::
-
-    203.0.113.7 - - [22/Dec/2026:10:15:01 +0000] "GET /index.php?id=1 HTTP/1.1" 200 512 "-" "curl/8.5"
-
-The timestamp carries its own UTC offset, so no time-zone guessing is needed.
-"""
-
 from __future__ import annotations
 
 import re
@@ -19,17 +10,15 @@ from ..models import EVIDENCE_MAX_CHARS, Event
 from .auth import MONTHS
 from .base import ParseOptions, ParseStats, Skip, iter_lines, open_text
 
-# A quoted field: any char except quote/backslash, or a backslash escape (Apache writes \").
-# The two alternatives can never match the same character, so there is no backtracking blow-up.
-_Q = r'"(?P<{name}>(?:[^"\\]|\\.)*)"'
+_QUOTED_FIELD = r'"(?P<{name}>(?:[^"\\]|\\.)*)"'
 COMBINED_RE = re.compile(
     r"^(?P<ip>\S+) \S+ (?P<authuser>\S+) \[(?P<time>[^\]]{1,40})\] "
-    + _Q.format(name="request")
+    + _QUOTED_FIELD.format(name="request")
     + r" (?P<status>\d{3}) (?P<size>\d+|-)"
     + r"(?: "
-    + _Q.format(name="referer")
+    + _QUOTED_FIELD.format(name="referer")
     + " "
-    + _Q.format(name="ua")
+    + _QUOTED_FIELD.format(name="ua")
     + r")?"
 )
 TIME_RE = re.compile(
@@ -54,7 +43,6 @@ def parse_time(value: str) -> datetime | None:
 
 
 def decode_path(path: str) -> str:
-    """URL-decode twice (catches double encoding like ``%252e%252e%252f``) and cap length."""
     decoded = unquote_plus(unquote_plus(path[:MAX_DECODED]))
     return decoded[:MAX_DECODED]
 
@@ -71,7 +59,7 @@ def parse_line(line: str, line_no: int, file: str) -> Event | Skip:
     parts = request.split(" ")
     if len(parts) == 3:
         method, path, protocol = parts
-    else:  # garbage such as a TLS handshake sent to port 80; keep it, it is suspicious
+    else:
         method, path, protocol = "", request, ""
 
     fields: dict[str, object] = {
@@ -90,7 +78,7 @@ def parse_line(line: str, line_no: int, file: str) -> Event | Skip:
 
 
 def parse_file(path: Path, stats: ParseStats, opts: ParseOptions) -> Iterator[Event]:
-    del opts  # access logs carry their own offset
+    del opts
     with open_text(path) as handle:
         for line_no, line in iter_lines(handle, stats):
             outcome = parse_line(line, line_no, str(path))

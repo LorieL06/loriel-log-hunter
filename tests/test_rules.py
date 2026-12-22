@@ -130,7 +130,7 @@ def test_regex_guards() -> None:
 @pytest.mark.parametrize(
     ("spec", "fields", "expected"),
     [
-        ("ssh_failed", {}, True),  # shorthand equals on event_type (see field below)
+        ("ssh_failed", {}, True),
         ({"equals": 404}, {"status": 404}, True),
         ([404, 500], {"status": 500}, True),
         ({"in": ["a", "b"]}, {"status": "c"}, False),
@@ -208,7 +208,6 @@ def test_load_rule_file_variants(tmp_path: Path) -> None:
 
 
 def test_yaml_is_loaded_safely(tmp_path: Path) -> None:
-    # A python object tag must be rejected, never executed.
     p = write(tmp_path, "evil.yml", "rules: !!python/object/apply:os.system ['echo pwned']\n")
     with pytest.raises(RuleError, match="invalid YAML"):
         load_rule_file(p)

@@ -75,7 +75,6 @@ def test_parse_file(tmp_path) -> None:
 
 
 def test_pathological_input_is_fast() -> None:
-    # Many quotes and backslashes must not cause regex backtracking blow-ups.
     import time
 
     line = '192.0.2.1 - - [01/Jan/2026:00:00:00 +0000] "' + '\\"' * 3000 + "x" * 2000

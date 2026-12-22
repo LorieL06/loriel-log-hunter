@@ -1,9 +1,3 @@
-"""Detection rules: YAML loading, validation and per-event matching.
-
-A rule file contains ``rules:`` followed by a list of rules (see README "Writing a rule").
-Files are loaded with ``yaml.safe_load`` only, which never builds arbitrary Python objects.
-"""
-
 from __future__ import annotations
 
 import re
@@ -17,7 +11,6 @@ import yaml
 
 from .models import Event, Severity
 
-# MITRE ATT&CK Enterprise tactic short names (as used by the ATT&CK Navigator).
 TACTICS = {
     "reconnaissance",
     "resource-development",
@@ -39,18 +32,15 @@ RULE_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 OPERATORS = {"equals", "in", "not_in", "contains", "contains_any", "regex", "gte", "lte", "exists"}
 
 MAX_REGEX_LENGTH = 1000
-MAX_MATCH_INPUT = 4096  # field values are cut to this length before regex matching
-# Rough guard against catastrophic backtracking: a quantified group that itself ends in a
-# quantifier, e.g. "(a+)+" or "(\w*)*". Not a full proof, but it rejects the classic mistakes.
+MAX_MATCH_INPUT = 4096
 NESTED_QUANTIFIER_RE = re.compile(r"\((?:[^()\\]|\\.)*[+*}]\)[+*{]")
 
 
 class RuleError(ValueError):
-    """Raised for an invalid rule file; the message names the file and rule."""
+    pass
 
 
 def parse_duration(value: Any) -> int:
-    """``30`` / ``"30s"`` / ``"10m"`` / ``"2h"`` -> seconds."""
     if isinstance(value, bool):
         raise ValueError(f"invalid duration {value!r}")
     if isinstance(value, int):
@@ -80,8 +70,6 @@ def compile_safe_regex(pattern: str) -> re.Pattern[str]:
 
 @dataclass(slots=True)
 class Condition:
-    """One ``field: test`` pair from a rule's ``match`` block."""
-
     field: str
     op: str
     value: Any
@@ -89,9 +77,9 @@ class Condition:
 
     @classmethod
     def build(cls, name: str, spec: Any) -> Condition:
-        if isinstance(spec, list):  # shorthand: field: [a, b]  ==  field: {in: [a, b]}
+        if isinstance(spec, list):
             return cls(name, "in", [str(v) for v in spec])
-        if not isinstance(spec, dict):  # shorthand: field: value  ==  field: {equals: value}
+        if not isinstance(spec, dict):
             return cls(name, "equals", str(spec))
         if len(spec) != 1:
             raise ValueError(f"field {name!r}: use exactly one operator, got {sorted(spec)}")
@@ -141,7 +129,7 @@ class Condition:
         if self.op == "contains_any":
             lowered = text.lower()
             return any(v in lowered for v in self.value)
-        assert self.regex is not None  # op == "regex"
+        assert self.regex is not None
         return self.regex.search(text[:MAX_MATCH_INPUT]) is not None
 
 
@@ -152,7 +140,6 @@ def build_conditions(spec: Any, where: str) -> list[Condition]:
 
 
 def matches(conditions: Iterable[Condition], event: Event) -> bool:
-    """All conditions must hold (logical AND)."""
     return all(c.test(event) for c in conditions)
 
 
@@ -172,12 +159,11 @@ class Rule:
     technique_name: str = ""
     description: str = ""
     recommendation: str = ""
-    sources: tuple[str, ...] = ()  # empty = any log type
+    sources: tuple[str, ...] = ()
     conditions: list[Condition] = field(default_factory=list)
-    # correlation: None (every match alerts), "threshold" or "sequence"
     correlation: str | None = None
     group_by: str | None = None
-    window: int = 0  # seconds
+    window: int = 0
     threshold: int = 1
     steps: list[SequenceStep] = field(default_factory=list)
     origin: str = ""
@@ -186,7 +172,6 @@ class Rule:
         return not self.sources or event.source in self.sources
 
     def candidate(self, event: Event) -> bool:
-        """Cheap first-stage test: could this event take part in an alert?"""
         if not self.applies_to(event):
             return False
         if self.correlation == "sequence":
@@ -236,7 +221,6 @@ def parse_rule(raw: Any, origin: str = "") -> Rule:
     corr = raw.get("correlation")
     if corr is None:
         rule.conditions = build_conditions(raw.get("match"), "match")
-        # Optional field that names "who" in the report for single-event rules (e.g. user).
         rule.group_by = str(raw["entity"]) if raw.get("entity") else None
         return rule
     if not isinstance(corr, dict):
@@ -291,12 +275,10 @@ def load_rule_file(path: Path) -> list[Rule]:
 
 
 def default_rules_dir() -> Path:
-    """Rules bundled with the package (``log_hunter/rules``)."""
     return Path(str(resources.files("log_hunter") / "rules"))
 
 
 def load_rules(location: Path | None = None) -> list[Rule]:
-    """Load every ``*.yml``/``*.yaml`` file in a directory (or one file)."""
     location = location or default_rules_dir()
     if location.is_dir():
         files = sorted(p for p in location.iterdir() if p.suffix in {".yml", ".yaml"})

@@ -1,12 +1,3 @@
-"""Generate the synthetic sample logs in ``samples/``.
-
-Everything here is fake: IP addresses come only from the documentation ranges
-192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 (RFC 5737), host names use
-example.com/.example. The output is deterministic so the samples can be regenerated.
-
-    python scripts/make_samples.py
-"""
-
 from __future__ import annotations
 
 import json
@@ -15,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "samples"
-rng = random.Random(1881)  # fixed seed -> identical files every run
+rng = random.Random(1881)
 BASE = datetime(2026, 12, 22, 9, 0, 0, tzinfo=UTC)
 
 
@@ -31,7 +22,6 @@ def auth_log() -> list[str]:
         pid = rng.randint(1000, 65000)
         lines.append((t, f"{syslog_ts(t)} {host} {proc}[{pid}]: {msg}"))
 
-    # --- benign noise across the morning
     for i in range(0, 180, 15):
         t = BASE + timedelta(minutes=i)
         add(t, "CRON", "pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)")
@@ -49,16 +39,13 @@ def auth_log() -> list[str]:
             "PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/apt update",
         )
     )
-    add(
-        BASE + timedelta(minutes=20), "sshd", "Failed password for alice from 198.51.100.10 port 50201 ssh2"
-    )  # one typo: no alert
+    add(BASE + timedelta(minutes=20), "sshd", "Failed password for alice from 198.51.100.10 port 50201 ssh2")
     add(
         BASE + timedelta(minutes=20, seconds=6),
         "sshd",
         "Accepted password for alice from 198.51.100.10 port 50202 ssh2",
     )
 
-    # --- attack 1: SSH brute force from 203.0.113.50 that finally succeeds
     t = BASE + timedelta(minutes=42)
     for _ in range(12):
         t += timedelta(seconds=rng.randint(2, 4))
@@ -74,7 +61,6 @@ def auth_log() -> list[str]:
     add(t, "sshd", "Accepted password for deploy from 203.0.113.50 port 41100 ssh2")
     add(t + timedelta(seconds=1), "systemd-logind", "New session 42 of user deploy.")
 
-    # --- attacker escalates and persists
     t += timedelta(minutes=2)
     lines.append(
         (
@@ -93,7 +79,6 @@ def auth_log() -> list[str]:
     add(t + timedelta(seconds=20), "usermod", "add 'backdoor' to group 'sudo'")
     add(t + timedelta(seconds=20), "usermod", "add 'backdoor' to shadow group 'sudo'")
 
-    # --- second, slower brute force using syslog's "message repeated" compression
     t = BASE + timedelta(minutes=70)
     add(t, "sshd", "Failed password for root from 203.0.113.51 port 33001 ssh2")
     add(
@@ -103,7 +88,6 @@ def auth_log() -> list[str]:
     )
     add(t + timedelta(seconds=30), "sshd", "Failed password for root from 203.0.113.51 port 33002 ssh2")
 
-    # --- sudo password guessing by "intern", and a sudo attempt by a non-sudoer
     t = BASE + timedelta(minutes=95)
     for i in range(2):
         add(
@@ -131,7 +115,6 @@ def auth_log() -> list[str]:
 
     lines.sort(key=lambda x: x[0])
     out = [line for _, line in lines]
-    # --- a few corrupted lines (they must be counted as skipped, not crash the tool)
     out.insert(10, "%%% corrupted line written during a disk-full event %%%")
     out.insert(25, "Dec 22 10:4")
     return out
@@ -161,7 +144,6 @@ def access_log() -> list[str]:
         stamp = t.strftime("%d/%b/%Y:%H:%M:%S +0000")
         rows.append((t, f'{ip} - - [{stamp}] "{req}" {status} {size} "{ref}" "{ua}"'))
 
-    # benign browsing
     for i in range(120):
         t = BASE + timedelta(seconds=i * 75 + rng.randint(0, 30))
         ip = f"198.51.100.{rng.randint(20, 60)}"
@@ -179,7 +161,6 @@ def access_log() -> list[str]:
     add(BASE + timedelta(minutes=11), "198.51.100.21", "GET /favicon.ico HTTP/1.1", 404, 153, browsers[0])
     add(BASE + timedelta(minutes=12), "198.51.100.22", "POST /contact HTTP/1.1", 200, 512, browsers[1])
 
-    # SQL injection with sqlmap
     t = BASE + timedelta(minutes=30)
     for payload in [
         "/products.php?id=1%27%20AND%20%271%27%3D%271",
@@ -190,7 +171,6 @@ def access_log() -> list[str]:
         t += timedelta(seconds=3)
         add(t, "192.0.2.66", f"GET {payload} HTTP/1.1", 500, 0, "sqlmap/1.8.11#stable (https://sqlmap.org)")
 
-    # reflected XSS probes from a normal-looking browser
     t = BASE + timedelta(minutes=48)
     add(
         t,
@@ -209,7 +189,6 @@ def access_log() -> list[str]:
         browsers[1],
     )
 
-    # path traversal, including double URL encoding
     t = BASE + timedelta(minutes=61)
     add(t, "192.0.2.88", "GET /download?file=../../../../etc/passwd HTTP/1.1", 400, 0, "curl/8.5.0")
     add(
@@ -221,7 +200,6 @@ def access_log() -> list[str]:
         "curl/8.5.0",
     )
 
-    # gobuster directory brute force: burst of 404s
     t = BASE + timedelta(minutes=80)
     words = [
         "admin",
@@ -265,7 +243,6 @@ def access_log() -> list[str]:
 
 
 def dotnet_date(t: datetime) -> str:
-    """Windows PowerShell 5.1 serialises DateTime like this."""
     return f"/Date({int(t.timestamp() * 1000)})/"
 
 
@@ -283,7 +260,6 @@ def windows_events() -> list[dict[str, object]]:
             }
         )
 
-    # benign logons / logoffs
     for i in range(10):
         t = BASE + timedelta(minutes=7 * i)
         ev(
@@ -304,7 +280,6 @@ def windows_events() -> list[dict[str, object]]:
         {"SubjectUserName": "-", "TargetUserName": "bob", "LogonType": "3", "IpAddress": "198.51.100.31"},
     )
 
-    # RDP password spraying from 203.0.113.200, then success
     t = BASE + timedelta(minutes=50)
     for user in [
         "administrator",
@@ -323,7 +298,6 @@ def windows_events() -> list[dict[str, object]]:
             {"SubjectUserName": "-", "TargetUserName": user, "LogonType": "10", "IpAddress": "203.0.113.200"},
         )
     t += timedelta(seconds=6)
-    # this record uses the positional "Properties" shape of Get-WinEvent
     props = [
         {"Value": v}
         for v in [
@@ -351,11 +325,9 @@ def windows_events() -> list[dict[str, object]]:
     ]
     events.append({"Id": 4624, "TimeCreated": t.isoformat(), "MachineName": dc, "Properties": props})
 
-    # persistence: create account and add it to Administrators
     t += timedelta(minutes=3)
     ev(4720, t, {"TargetUserName": "svc-backup", "SubjectUserName": "administrator"})
     t += timedelta(seconds=40)
-    # this record has only the rendered Message text
     events.append(
         {
             "Id": 4732,
@@ -371,7 +343,6 @@ def windows_events() -> list[dict[str, object]]:
             ),
         }
     )
-    # benign group change (not a privileged group) - must NOT alert
     ev(
         4728,
         t + timedelta(minutes=5),
@@ -381,10 +352,8 @@ def windows_events() -> list[dict[str, object]]:
             "SubjectUserName": "itadmin",
         },
     )
-    # anti-forensics: audit log cleared
     t += timedelta(minutes=9)
     ev(1102, t, {"SubjectUserName": "administrator"}, iso=False)
-    # a broken record (no event id)
     events.append({"TimeCreated": t.isoformat(), "MachineName": dc, "Message": "truncated export"})
 
     def when(rec: dict[str, object]) -> datetime:
