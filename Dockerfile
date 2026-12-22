@@ -1,4 +1,3 @@
-# Small image: slim base, no build tools left behind, runs as an unprivileged user.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -13,8 +12,6 @@ RUN pip install . \
     && useradd --create-home --uid 10001 --shell /usr/sbin/nologin hunter \
     && rm -rf /app/src
 
-# Mount logs read-only at /logs and write reports to /out, e.g.
-#   docker run --rm -v "$PWD/samples:/logs:ro" loriel-log-hunter scan -i /logs
 USER hunter
 WORKDIR /logs
 ENTRYPOINT ["log-hunter"]
