@@ -94,12 +94,12 @@ The rules live in [`src/log_hunter/rules/`](src/log_hunter/rules). List them wit
 git clone https://github.com/LorieL06/loriel-log-hunter.git
 cd loriel-log-hunter
 python -m venv .venv && source .venv/bin/activate
-pip install .            # or: pip install -e ".[dev]" to run the tests
+pip install .
 
-log-hunter scan --input samples --year 2026                     # table
-log-hunter scan --input /var/log/auth.log --format json          # JSON for a SIEM
+log-hunter scan --input samples --year 2026
+log-hunter scan --input /var/log/auth.log --format json
 log-hunter scan --input samples --year 2026 --format md --out report.md \
-    --navigator layer.json                                       # incident report + ATT&CK layer
+    --navigator layer.json
 log-hunter scan --input logs/ --min-severity high --fail-on critical
 ```
 
@@ -153,25 +153,25 @@ Rules are plain YAML, one list per file. Drop a file in a folder and pass `--rul
 
 ```yaml
 rules:
-  - id: MY-001                       # unique id
+  - id: MY-001
     title: Many 401s from one client
-    severity: medium                 # info | low | medium | high | critical
-    source: web                      # optional: auth | web | winjson
+    severity: medium
+    source: web
     mitre:
-      technique: T1110               # validated format: T1234 or T1234.001
+      technique: T1110
       name: Brute Force
-      tactic: credential-access      # ATT&CK tactic short name (validated)
+      tactic: credential-access
     description: Why this matters.
     recommendation: What the analyst should do.
-    match:                           # every condition must be true (AND)
-      status: 401                    # equals
-      method: [GET, POST]            # in list
+    match:
+      status: 401
+      method: [GET, POST]
       user_agent: {contains_any: [curl, python-requests]}
-    correlation:                     # optional
-      type: threshold                # alert when `count` events share `group_by` within `window`
+    correlation:
+      type: threshold
       group_by: src_ip
       count: 10
-      window: 2m                     # 30s, 10m, 1h, 1d
+      window: 2m
 ```
 
 Operators: `equals`, `in`, `not_in`, `contains`, `contains_any` (both case-insensitive),
@@ -271,8 +271,8 @@ src/log_hunter/
 ```bash
 pip install -e ".[dev]"
 ruff check . && ruff format --check .
-pytest                     # 170 tests, coverage report included
-python scripts/make_samples.py   # regenerate samples/ (deterministic)
+pytest
+python scripts/make_samples.py
 ```
 
 ## TR
