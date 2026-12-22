@@ -19,9 +19,20 @@ from .models import Event, Severity
 
 # MITRE ATT&CK Enterprise tactic short names (as used by the ATT&CK Navigator).
 TACTICS = {
-    "reconnaissance", "resource-development", "initial-access", "execution", "persistence",
-    "privilege-escalation", "defense-evasion", "credential-access", "discovery",
-    "lateral-movement", "collection", "command-and-control", "exfiltration", "impact",
+    "reconnaissance",
+    "resource-development",
+    "initial-access",
+    "execution",
+    "persistence",
+    "privilege-escalation",
+    "defense-evasion",
+    "credential-access",
+    "discovery",
+    "lateral-movement",
+    "collection",
+    "command-and-control",
+    "exfiltration",
+    "impact",
 }
 TECHNIQUE_RE = re.compile(r"^T\d{4}(?:\.\d{3})?$")
 RULE_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
@@ -249,8 +260,7 @@ def parse_rule(raw: Any, origin: str = "") -> Rule:
             min_count = step.get("min_count", 1)
             if isinstance(min_count, bool) or not isinstance(min_count, int) or min_count < 1:
                 raise ValueError(f"sequence step {i}: min_count must be a positive integer")
-            rule.steps.append(SequenceStep(build_conditions(step.get("match"), f"step {i} match"),
-                                           min_count))
+            rule.steps.append(SequenceStep(build_conditions(step.get("match"), f"step {i} match"), min_count))
     else:
         raise ValueError(f"unknown correlation type {rule.correlation!r} (threshold|sequence)")
     return rule

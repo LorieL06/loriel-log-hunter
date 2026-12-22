@@ -7,7 +7,7 @@ import io
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone, tzinfo
+from datetime import UTC, datetime, timedelta, timezone, tzinfo
 from enum import Enum
 from pathlib import Path
 from typing import IO
@@ -70,8 +70,8 @@ class ParseOptions:
     """Settings that parsers need for timestamps without a year or zone."""
 
     year: int | None = None  # auth.log has no year; None = guess (see auth.py)
-    tz: tzinfo = timezone.utc  # zone for timestamps that carry no offset
-    now: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    tz: tzinfo = UTC  # zone for timestamps that carry no offset
+    now: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 _OFFSET_RE = re.compile(r"^(?:UTC)?([+-])(\d{1,2}):?(\d{2})?$")
@@ -81,7 +81,7 @@ def parse_tz(name: str) -> tzinfo:
     """Turn ``UTC``, ``+03:00`` or an IANA name like ``Europe/Istanbul`` into a tzinfo."""
     name = name.strip()
     if name.upper() in {"UTC", "Z", "GMT"}:
-        return timezone.utc
+        return UTC
     m = _OFFSET_RE.match(name)
     if m:
         sign = 1 if m.group(1) == "+" else -1

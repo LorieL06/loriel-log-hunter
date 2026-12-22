@@ -27,7 +27,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -71,7 +71,7 @@ def parse_time(value: Any, opts: ParseOptions) -> datetime | None:
         return None
     m = DOTNET_DATE_RE.match(value.strip())
     if m:
-        return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(milliseconds=int(m["ms"]))
+        return datetime(1970, 1, 1, tzinfo=UTC) + timedelta(milliseconds=int(m["ms"]))
     try:
         ts = datetime.fromisoformat(value.strip())
     except ValueError:

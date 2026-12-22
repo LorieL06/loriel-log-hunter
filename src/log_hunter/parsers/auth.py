@@ -22,8 +22,12 @@ from pathlib import Path
 from ..models import EVIDENCE_MAX_CHARS, Event
 from .base import ParseOptions, ParseStats, Skip, iter_lines, open_text
 
-MONTHS = {m: i for i, m in enumerate(
-    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+MONTHS = {
+    m: i
+    for i, m in enumerate(
+        ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1
+    )
+}
 
 # All patterns below are anchored and use only simple, non-nested quantifiers,
 # so matching time is linear in the (already length-capped) line.
@@ -119,8 +123,7 @@ def classify(proc: str, msg: str) -> tuple[str, dict[str, object]] | None:
     return None
 
 
-def parse_line(line: str, line_no: int, file: str, opts: ParseOptions,
-               state: dict[str, int]) -> Event | Skip:
+def parse_line(line: str, line_no: int, file: str, opts: ParseOptions, state: dict[str, int]) -> Event | Skip:
     m = SYSLOG_RE.match(line)
     if m:
         month = MONTHS.get(m["mon"])

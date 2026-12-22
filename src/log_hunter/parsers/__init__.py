@@ -53,7 +53,8 @@ def iter_input_files(target: Path) -> list[Path]:
         return [target]
     if target.is_dir():
         return sorted(
-            p for p in target.rglob("*")
+            p
+            for p in target.rglob("*")
             if p.is_file() and not any(part.startswith(".") for part in p.relative_to(target).parts)
         )
     raise FileNotFoundError(f"input not found: {target}")

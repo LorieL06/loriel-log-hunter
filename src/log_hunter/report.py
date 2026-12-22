@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from . import __version__
@@ -14,7 +14,7 @@ from .models import Alert, Severity
 
 def fmt_time(ts: datetime) -> str:
     """All report times are shown in UTC so alerts from different logs line up."""
-    return ts.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ")
+    return ts.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%SZ")
 
 
 def attack_url(technique: str) -> str:
@@ -36,6 +36,7 @@ def summary(result: ScanResult, alerts: list[Alert]) -> dict[str, Any]:
 
 # --------------------------------------------------------------------------- table
 
+
 def _truncate(text: str, width: int) -> str:
     return text if len(text) <= width else text[: width - 1] + "…"
 
@@ -54,8 +55,7 @@ def render_table(result: ScanResult, alerts: list[Alert]) -> str:
         ]
         for a in alerts
     ]
-    widths = [max(len(h), *(len(r[i]) for r in rows)) if rows else len(h)
-              for i, h in enumerate(headers)]
+    widths = [max(len(h), *(len(r[i]) for r in rows)) if rows else len(h) for i, h in enumerate(headers)]
 
     def line(cells: list[str]) -> str:
         return "  ".join(c.ljust(w) for c, w in zip(cells, widths, strict=True)).rstrip()
@@ -78,6 +78,7 @@ def render_table(result: ScanResult, alerts: list[Alert]) -> str:
 
 # --------------------------------------------------------------------------- json
 
+
 def render_json(result: ScanResult, alerts: list[Alert]) -> str:
     doc = {
         "tool": "loriel-log-hunter",
@@ -92,18 +93,23 @@ def render_json(result: ScanResult, alerts: list[Alert]) -> str:
 
 # --------------------------------------------------------------------------- markdown
 
+
+# Lookalike for "`" (U+02CB). Log lines are attacker controlled; swapping backticks stops
+# them from closing a Markdown code span or fence and injecting content into the report.
+SAFE_BACKTICK = "\u02cb"
+
+
 def _md_cell(text: str) -> str:
-    return text.replace("|", "\\|").replace("\n", " ").replace("`", "ˋ")
+    return text.replace("|", "\\|").replace("\n", " ").replace("`", SAFE_BACKTICK)
 
 
 def _code_block(lines: list[str]) -> str:
-    # Log lines are attacker controlled: neutralise backticks so they cannot close the fence.
-    body = "\n".join(line.replace("`", "ˋ") for line in lines)
+    body = "\n".join(line.replace("`", SAFE_BACKTICK) for line in lines)
     return f"```text\n{body}\n```"
 
 
 def render_markdown(result: ScanResult, alerts: list[Alert], generated: datetime | None = None) -> str:
-    generated = generated or datetime.now(timezone.utc)
+    generated = generated or datetime.now(UTC)
     s = summary(result, alerts)
     md: list[str] = []
     md.append("# Incident Report - loriel-log-hunter")
@@ -115,9 +121,12 @@ def render_markdown(result: ScanResult, alerts: list[Alert], generated: datetime
     md.append("")
     if alerts:
         worst = max(a.severity for a in alerts)
-        span = f"{fmt_time(min(a.first_seen for a in alerts))} -> {fmt_time(max(a.last_seen for a in alerts))}"
-        md.append(f"**{len(alerts)} alert(s)**, highest severity **{str(worst).upper()}**, "
-                  f"activity window {span}.")
+        span = (
+            f"{fmt_time(min(a.first_seen for a in alerts))} -> {fmt_time(max(a.last_seen for a in alerts))}"
+        )
+        md.append(
+            f"**{len(alerts)} alert(s)**, highest severity **{str(worst).upper()}**, activity window {span}."
+        )
     else:
         md.append("No alerts were raised.")
     md.append("")
@@ -142,8 +151,10 @@ def render_markdown(result: ScanResult, alerts: list[Alert], generated: datetime
             per_tech[a.technique].append(a)
         for tech in sorted(per_tech):
             first = per_tech[tech][0]
-            md.append(f"| [{tech}]({attack_url(tech)}) | {_md_cell(first.technique_name)} | "
-                      f"{first.tactic} | {len(per_tech[tech])} |")
+            md.append(
+                f"| [{tech}]({attack_url(tech)}) | {_md_cell(first.technique_name)} | "
+                f"{first.tactic} | {len(per_tech[tech])} |"
+            )
         md.append("")
 
     md.append("## 2. Timeline")
@@ -152,8 +163,10 @@ def render_markdown(result: ScanResult, alerts: list[Alert], generated: datetime
         md.append("| First seen | Last seen | Severity | Rule | Entity | Events |")
         md.append("|---|---|---|---|---|---|")
         for a in alerts:
-            md.append(f"| {fmt_time(a.first_seen)} | {fmt_time(a.last_seen)} | {str(a.severity).upper()} | "
-                      f"{a.rule_id} {_md_cell(a.title)} | `{_md_cell(a.entity)}` | {a.count} |")
+            md.append(
+                f"| {fmt_time(a.first_seen)} | {fmt_time(a.last_seen)} | {str(a.severity).upper()} | "
+                f"{a.rule_id} {_md_cell(a.title)} | `{_md_cell(a.entity)}` | {a.count} |"
+            )
     else:
         md.append("_Nothing to show._")
     md.append("")
@@ -164,8 +177,10 @@ def render_markdown(result: ScanResult, alerts: list[Alert], generated: datetime
         md.append(f"### 3.{n} [{str(a.severity).upper()}] {a.title}")
         md.append("")
         md.append(f"- **Rule:** `{a.rule_id}`")
-        md.append(f"- **ATT&CK:** [{a.technique}]({attack_url(a.technique)}) {a.technique_name} "
-                  f"(tactic: {a.tactic})")
+        md.append(
+            f"- **ATT&CK:** [{a.technique}]({attack_url(a.technique)}) {a.technique_name} "
+            f"(tactic: {a.tactic})"
+        )
         md.append(f"- **Entity:** `{a.entity}`")
         md.append(f"- **Window:** {fmt_time(a.first_seen)} -> {fmt_time(a.last_seen)} ({a.count} event(s))")
         if a.description:
@@ -195,8 +210,10 @@ def render_markdown(result: ScanResult, alerts: list[Alert], generated: datetime
     md.append("| File | Type | Lines | Events | Ignored | Malformed | Too long |")
     md.append("|---|---|---|---|---|---|---|")
     for st in result.stats:
-        md.append(f"| `{_md_cell(st.file)}` | {st.log_type} | {st.lines} | {st.events} | "
-                  f"{st.ignored} | {st.malformed} | {st.too_long} |")
+        md.append(
+            f"| `{_md_cell(st.file)}` | {st.log_type} | {st.lines} | {st.events} | "
+            f"{st.ignored} | {st.malformed} | {st.too_long} |"
+        )
     for path in result.undetected:
         md.append(f"| `{_md_cell(path)}` | unknown (skipped) | - | - | - | - | - |")
     md.append("")
@@ -226,15 +243,17 @@ def navigator_layer(alerts: list[Alert], name: str = "loriel-log-hunter findings
     for (tech, tactic), items in sorted(grouped.items()):
         worst = max(a.severity for a in items)
         rules = sorted({a.rule_id for a in items})
-        techniques.append({
-            "techniqueID": tech,
-            "tactic": tactic,
-            "score": len(items),
-            "color": SEVERITY_COLORS[worst],
-            "comment": f"{len(items)} alert(s), worst severity {worst}; rules: {', '.join(rules)}",
-            "enabled": True,
-            "showSubtechniques": True,
-        })
+        techniques.append(
+            {
+                "techniqueID": tech,
+                "tactic": tactic,
+                "score": len(items),
+                "color": SEVERITY_COLORS[worst],
+                "comment": f"{len(items)} alert(s), worst severity {worst}; rules: {', '.join(rules)}",
+                "enabled": True,
+                "showSubtechniques": True,
+            }
+        )
     return {
         "name": name,
         "versions": {"layer": "4.5", "navigator": "5.1.0"},
@@ -243,8 +262,11 @@ def navigator_layer(alerts: list[Alert], name: str = "loriel-log-hunter findings
         "sorting": 3,
         "hideDisabled": False,
         "techniques": techniques,
-        "gradient": {"colors": ["#ffe766", "#d62828"], "minValue": 0,
-                     "maxValue": max((t["score"] for t in techniques), default=1)},
+        "gradient": {
+            "colors": ["#ffe766", "#d62828"],
+            "minValue": 0,
+            "maxValue": max((t["score"] for t in techniques), default=1),
+        },
         "legendItems": [{"label": str(s), "color": c} for s, c in SEVERITY_COLORS.items()],
         "showTacticRowBackground": True,
         "selectTechniquesAcrossTactics": True,

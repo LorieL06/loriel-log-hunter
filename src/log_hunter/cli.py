@@ -47,24 +47,50 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("scan", help="scan a log file or a directory of logs")
     s.add_argument("--input", "-i", required=True, type=Path, help="log file or directory")
-    s.add_argument("--type", "-t", default="auto", choices=["auto", *LOG_TYPES],
-                   help="log type (default: auto-detect per file)")
-    s.add_argument("--rules", "-r", type=Path, default=None,
-                   help="rule file or directory (default: bundled rules)")
-    s.add_argument("--format", "-f", default="table", choices=sorted(RENDERERS),
-                   help="output format: table, json, or md (incident report)")
+    s.add_argument(
+        "--type",
+        "-t",
+        default="auto",
+        choices=["auto", *LOG_TYPES],
+        help="log type (default: auto-detect per file)",
+    )
+    s.add_argument(
+        "--rules", "-r", type=Path, default=None, help="rule file or directory (default: bundled rules)"
+    )
+    s.add_argument(
+        "--format",
+        "-f",
+        default="table",
+        choices=sorted(RENDERERS),
+        help="output format: table, json, or md (incident report)",
+    )
     s.add_argument("--out", "-o", type=Path, help="write the report to this file instead of stdout")
     s.add_argument("--navigator", type=Path, help="also write a MITRE ATT&CK Navigator layer JSON")
-    s.add_argument("--min-severity", type=_severity, default=Severity.INFO, metavar="LEVEL",
-                   help=f"only report alerts at or above LEVEL ({', '.join(SEVERITY_NAMES)})")
-    s.add_argument("--fail-on", type=_fail_on, default=Severity.HIGH, metavar="LEVEL",
-                   help="exit with code 1 if any alert is at or above LEVEL "
-                        "(default: high; 'never' always exits 0)")
-    s.add_argument("--year", type=int, default=None,
-                   help="year for auth.log lines, which carry none (default: current year)")
-    s.add_argument("--tz", default="UTC",
-                   help="time zone for timestamps without an offset, e.g. UTC, +03:00, "
-                        "Europe/Istanbul (default: UTC)")
+    s.add_argument(
+        "--min-severity",
+        type=_severity,
+        default=Severity.INFO,
+        metavar="LEVEL",
+        help=f"only report alerts at or above LEVEL ({', '.join(SEVERITY_NAMES)})",
+    )
+    s.add_argument(
+        "--fail-on",
+        type=_fail_on,
+        default=Severity.HIGH,
+        metavar="LEVEL",
+        help="exit with code 1 if any alert is at or above LEVEL (default: high; 'never' always exits 0)",
+    )
+    s.add_argument(
+        "--year",
+        type=int,
+        default=None,
+        help="year for auth.log lines, which carry none (default: current year)",
+    )
+    s.add_argument(
+        "--tz",
+        default="UTC",
+        help="time zone for timestamps without an offset, e.g. UTC, +03:00, Europe/Istanbul (default: UTC)",
+    )
 
     r = sub.add_parser("rules", help="list the loaded detection rules")
     r.add_argument("--rules", "-r", type=Path, default=None, help="rule file or directory")
@@ -76,8 +102,10 @@ def cmd_rules(args: argparse.Namespace) -> int:
     width = max(len(r.id) for r in rules)
     for rule in rules:
         kind = rule.correlation or "single"
-        print(f"{rule.id.ljust(width)}  {str(rule.severity).ljust(8)}  {rule.technique.ljust(9)}  "
-              f"{rule.tactic.ljust(20)}  {kind.ljust(9)}  {rule.title}")
+        print(
+            f"{rule.id.ljust(width)}  {str(rule.severity).ljust(8)}  {rule.technique.ljust(9)}  "
+            f"{rule.tactic.ljust(20)}  {kind.ljust(9)}  {rule.title}"
+        )
     return EXIT_OK
 
 

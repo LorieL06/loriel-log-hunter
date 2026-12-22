@@ -26,7 +26,11 @@ COMBINED_RE = re.compile(
     r"^(?P<ip>\S+) \S+ (?P<authuser>\S+) \[(?P<time>[^\]]{1,40})\] "
     + _Q.format(name="request")
     + r" (?P<status>\d{3}) (?P<size>\d+|-)"
-    + r"(?: " + _Q.format(name="referer") + " " + _Q.format(name="ua") + r")?"
+    + r"(?: "
+    + _Q.format(name="referer")
+    + " "
+    + _Q.format(name="ua")
+    + r")?"
 )
 TIME_RE = re.compile(
     r"^(?P<d>\d{2})/(?P<mon>[A-Z][a-z]{2})/(?P<y>\d{4}):(?P<H>\d{2}):(?P<M>\d{2}):(?P<S>\d{2}) "
@@ -42,8 +46,9 @@ def parse_time(value: str) -> datetime | None:
     offset = timedelta(hours=int(m["oh"]), minutes=int(m["om"]))
     tz = timezone(offset if m["sign"] == "+" else -offset)
     try:
-        return datetime(int(m["y"]), MONTHS[m["mon"]], int(m["d"]),
-                        int(m["H"]), int(m["M"]), int(m["S"]), tzinfo=tz)
+        return datetime(
+            int(m["y"]), MONTHS[m["mon"]], int(m["d"]), int(m["H"]), int(m["M"]), int(m["S"]), tzinfo=tz
+        )
     except ValueError:
         return None
 
