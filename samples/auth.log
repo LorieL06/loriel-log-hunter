@@ -1,0 +1,59 @@
+Dec 22 09:00:00 srv-web01 CRON[21161]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 09:00:01 srv-web01 CRON[24664]: pam_unix(cron:session): session closed for user root
+Dec 22 09:03:00 srv-web01 sshd[1145]: Accepted publickey for alice from 198.51.100.10 port 50122 ssh2: ED25519 SHA256:fakefingerprint
+Dec 22 09:03:01 srv-web01 systemd-logind[62727]: New session 41 of user alice.
+Dec 22 09:05:00 srv-web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/apt update
+Dec 22 09:15:00 srv-web01 CRON[60018]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 09:15:01 srv-web01 CRON[25880]: pam_unix(cron:session): session closed for user root
+Dec 22 09:20:00 srv-web01 sshd[38107]: Failed password for alice from 198.51.100.10 port 50201 ssh2
+Dec 22 09:20:06 srv-web01 sshd[28327]: Accepted password for alice from 198.51.100.10 port 50202 ssh2
+Dec 22 09:30:00 srv-web01 CRON[33761]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+%%% corrupted line written during a disk-full event %%%
+Dec 22 09:30:01 srv-web01 CRON[36080]: pam_unix(cron:session): session closed for user root
+Dec 22 09:42:02 srv-web01 sshd[50855]: Failed password for root from 203.0.113.50 port 48528 ssh2
+Dec 22 09:42:05 srv-web01 sshd[64609]: Failed password for root from 203.0.113.50 port 51292 ssh2
+Dec 22 09:42:07 srv-web01 sshd[14555]: Failed password for root from 203.0.113.50 port 48594 ssh2
+Dec 22 09:42:11 srv-web01 sshd[34936]: Failed password for root from 203.0.113.50 port 56322 ssh2
+Dec 22 09:42:13 srv-web01 sshd[54748]: Failed password for root from 203.0.113.50 port 59752 ssh2
+Dec 22 09:42:17 srv-web01 sshd[38800]: Failed password for root from 203.0.113.50 port 56902 ssh2
+Dec 22 09:42:19 srv-web01 sshd[7854]: Failed password for root from 203.0.113.50 port 42152 ssh2
+Dec 22 09:42:21 srv-web01 sshd[29630]: Failed password for root from 203.0.113.50 port 55302 ssh2
+Dec 22 09:42:25 srv-web01 sshd[38843]: Failed password for root from 203.0.113.50 port 45296 ssh2
+Dec 22 09:42:29 srv-web01 sshd[45079]: Failed password for root from 203.0.113.50 port 48938 ssh2
+Dec 22 09:42:31 srv-web01 sshd[39239]: Failed password for root from 203.0.113.50 port 53482 ssh2
+Dec 22 09:42:34 srv-web01 sshd[36729]: Failed password for root from 203.0.113.50 port 44271 ssh2
+Dec 22 09:42:36 srv-web01 sshd[8252]: Invalid user admin from 203.0.113.50 port 41022
+Dec 22 10:4
+Dec 22 09:42:37 srv-web01 sshd[30000]: Failed password for invalid user admin from 203.0.113.50 port 41022 ssh2
+Dec 22 09:42:41 srv-web01 sshd[20326]: Accepted password for deploy from 203.0.113.50 port 41100 ssh2
+Dec 22 09:42:42 srv-web01 systemd-logind[55945]: New session 42 of user deploy.
+Dec 22 09:44:41 srv-web01 sudo:   deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/bin/bash
+Dec 22 09:45:00 srv-web01 CRON[62275]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 09:45:01 srv-web01 CRON[60709]: pam_unix(cron:session): session closed for user root
+Dec 22 09:45:41 srv-web01 useradd[63099]: new group: name=backdoor, GID=1002
+Dec 22 09:45:42 srv-web01 useradd[23981]: new user: name=backdoor, UID=1002, GID=1002, home=/home/backdoor, shell=/bin/bash, from=/dev/pts/1
+Dec 22 09:46:01 srv-web01 usermod[54472]: add 'backdoor' to group 'sudo'
+Dec 22 09:46:01 srv-web01 usermod[24345]: add 'backdoor' to shadow group 'sudo'
+Dec 22 10:00:00 srv-web01 CRON[15453]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 10:00:01 srv-web01 CRON[14455]: pam_unix(cron:session): session closed for user root
+Dec 22 10:10:00 srv-web01 sshd[13059]: Failed password for root from 203.0.113.51 port 33001 ssh2
+Dec 22 10:10:10 srv-web01 sshd[9888]: message repeated 3 times: [ Failed password for root from 203.0.113.51 port 33001 ssh2]
+Dec 22 10:10:30 srv-web01 sshd[9173]: Failed password for root from 203.0.113.51 port 33002 ssh2
+Dec 22 10:15:00 srv-web01 CRON[22982]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 10:15:01 srv-web01 CRON[7748]: pam_unix(cron:session): session closed for user root
+Dec 22 10:30:00 srv-web01 CRON[51566]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 10:30:01 srv-web01 CRON[1497]: pam_unix(cron:session): session closed for user root
+Dec 22 10:35:00 srv-web01 sudo[27831]: pam_unix(sudo:auth): authentication failure; logname=intern uid=1003 euid=0 tty=/dev/pts/2 ruser=intern rhost=  user=intern
+Dec 22 10:35:10 srv-web01 sudo[40712]: pam_unix(sudo:auth): authentication failure; logname=intern uid=1003 euid=0 tty=/dev/pts/2 ruser=intern rhost=  user=intern
+Dec 22 10:35:30 srv-web01 sudo:   intern : 3 incorrect password attempts ; TTY=pts/2 ; PWD=/home/intern ; USER=root ; COMMAND=/usr/bin/su -
+Dec 22 10:45:00 srv-web01 CRON[16728]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 10:45:00 srv-web01 sudo:    guest : user NOT in sudoers ; TTY=pts/3 ; PWD=/home/guest ; USER=root ; COMMAND=/bin/cat /etc/shadow
+Dec 22 10:45:01 srv-web01 CRON[38005]: pam_unix(cron:session): session closed for user root
+Dec 22 11:00:00 srv-web01 CRON[20649]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 11:00:01 srv-web01 CRON[19904]: pam_unix(cron:session): session closed for user root
+Dec 22 11:15:00 srv-web01 CRON[8873]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 11:15:01 srv-web01 CRON[37407]: pam_unix(cron:session): session closed for user root
+Dec 22 11:30:00 srv-web01 CRON[42547]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 11:30:01 srv-web01 CRON[27992]: pam_unix(cron:session): session closed for user root
+Dec 22 11:45:00 srv-web01 CRON[46242]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 22 11:45:01 srv-web01 CRON[2114]: pam_unix(cron:session): session closed for user root

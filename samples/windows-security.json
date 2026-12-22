@@ -1,0 +1,396 @@
+[
+  {
+    "Id": 4624,
+    "TimeCreated": "2026-12-22T09:00:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "alice",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.30"
+    }
+  },
+  {
+    "Id": 4634,
+    "TimeCreated": "2026-12-22T09:02:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "alice"
+    }
+  },
+  {
+    "Id": 4624,
+    "TimeCreated": "/Date(1797930420000)/",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "alice",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.30"
+    }
+  },
+  {
+    "Id": 4634,
+    "TimeCreated": "2026-12-22T09:09:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "alice"
+    }
+  },
+  {
+    "Id": 4624,
+    "TimeCreated": "2026-12-22T09:14:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "alice",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.30"
+    }
+  },
+  {
+    "Id": 4625,
+    "TimeCreated": "2026-12-22T09:15:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "bob",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.31"
+    }
+  },
+  {
+    "Id": 4634,
+    "TimeCreated": "2026-12-22T09:16:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "alice"
+    }
+  },
+  {
+    "Id": 4624,
+    "TimeCreated": "/Date(1797931260000)/",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "alice",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.30"
+    }
+  },
+  {
+    "Id": 4634,
+    "TimeCreated": "2026-12-22T09:23:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "alice"
+    }
+  },
+  {
+    "Id": 4624,
+    "TimeCreated": "2026-12-22T09:28:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "alice",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.30"
+    }
+  },
+  {
+    "Id": 4634,
+    "TimeCreated": "2026-12-22T09:30:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "alice"
+    }
+  },
+  {
+    "Id": 4624,
+    "TimeCreated": "/Date(1797932100000)/",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "alice",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.30"
+    }
+  },
+  {
+    "Id": 4634,
+    "TimeCreated": "2026-12-22T09:37:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "alice"
+    }
+  },
+  {
+    "Id": 4624,
+    "TimeCreated": "2026-12-22T09:42:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "alice",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.30"
+    }
+  },
+  {
+    "Id": 4634,
+    "TimeCreated": "2026-12-22T09:44:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "alice"
+    }
+  },
+  {
+    "Id": 4624,
+    "TimeCreated": "/Date(1797932940000)/",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "alice",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.30"
+    }
+  },
+  {
+    "Id": 4625,
+    "TimeCreated": "2026-12-22T09:50:08+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "administrator",
+      "LogonType": "10",
+      "IpAddress": "203.0.113.200"
+    }
+  },
+  {
+    "Id": 4625,
+    "TimeCreated": "2026-12-22T09:50:15+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "admin",
+      "LogonType": "10",
+      "IpAddress": "203.0.113.200"
+    }
+  },
+  {
+    "Id": 4625,
+    "TimeCreated": "2026-12-22T09:50:22+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "administrator",
+      "LogonType": "10",
+      "IpAddress": "203.0.113.200"
+    }
+  },
+  {
+    "Id": 4625,
+    "TimeCreated": "2026-12-22T09:50:25+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "backup",
+      "LogonType": "10",
+      "IpAddress": "203.0.113.200"
+    }
+  },
+  {
+    "Id": 4625,
+    "TimeCreated": "2026-12-22T09:50:30+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "administrator",
+      "LogonType": "10",
+      "IpAddress": "203.0.113.200"
+    }
+  },
+  {
+    "Id": 4625,
+    "TimeCreated": "2026-12-22T09:50:33+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "sqlsvc",
+      "LogonType": "10",
+      "IpAddress": "203.0.113.200"
+    }
+  },
+  {
+    "Id": 4625,
+    "TimeCreated": "2026-12-22T09:50:38+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "administrator",
+      "LogonType": "10",
+      "IpAddress": "203.0.113.200"
+    }
+  },
+  {
+    "Id": 4625,
+    "TimeCreated": "2026-12-22T09:50:44+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "test",
+      "LogonType": "10",
+      "IpAddress": "203.0.113.200"
+    }
+  },
+  {
+    "Id": 4624,
+    "TimeCreated": "2026-12-22T09:50:50+00:00",
+    "MachineName": "DC01.corp.example",
+    "Properties": [
+      {
+        "Value": "S-1-5-18"
+      },
+      {
+        "Value": "DC01$"
+      },
+      {
+        "Value": "CORP"
+      },
+      {
+        "Value": "0x3e7"
+      },
+      {
+        "Value": "S-1-5-21-1-500"
+      },
+      {
+        "Value": "administrator"
+      },
+      {
+        "Value": "CORP"
+      },
+      {
+        "Value": "0x5a1b2"
+      },
+      {
+        "Value": "10"
+      },
+      {
+        "Value": "User32"
+      },
+      {
+        "Value": "Negotiate"
+      },
+      {
+        "Value": "DC01"
+      },
+      {
+        "Value": "{00000000-0000-0000-0000-000000000000}"
+      },
+      {
+        "Value": "-"
+      },
+      {
+        "Value": "-"
+      },
+      {
+        "Value": "0"
+      },
+      {
+        "Value": "0x1a4"
+      },
+      {
+        "Value": "C:\\Windows\\System32\\svchost.exe"
+      },
+      {
+        "Value": "203.0.113.200"
+      },
+      {
+        "Value": "51234"
+      }
+    ]
+  },
+  {
+    "Id": 4634,
+    "TimeCreated": "2026-12-22T09:51:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "alice"
+    }
+  },
+  {
+    "Id": 4720,
+    "TimeCreated": "2026-12-22T09:53:50+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "svc-backup",
+      "SubjectUserName": "administrator"
+    }
+  },
+  {
+    "Id": 4732,
+    "TimeCreated": "2026-12-22T09:54:30+00:00",
+    "MachineName": "DC01.corp.example",
+    "Message": "A member was added to a security-enabled local group.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-1-500\r\n\tAccount Name:\t\tadministrator\r\n\tAccount Domain:\t\tCORP\r\n\tLogon ID:\t\t0x5A1B2\r\n\r\nMember:\r\n\tSecurity ID:\t\tS-1-5-21-1-1107\r\n\tAccount Name:\t\t-\r\n\r\nGroup:\r\n\tSecurity ID:\t\tS-1-5-32-544\r\n\tGroup Name:\t\tAdministrators\r\n\tGroup Domain:\t\tBuiltin\r\n"
+  },
+  {
+    "Id": 4624,
+    "TimeCreated": "2026-12-22T09:56:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "alice",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.30"
+    }
+  },
+  {
+    "Id": 4634,
+    "TimeCreated": "2026-12-22T09:58:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "alice"
+    }
+  },
+  {
+    "Id": 4728,
+    "TimeCreated": "2026-12-22T09:59:30+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "MemberName": "CN=Carol,OU=Staff,DC=corp,DC=example",
+      "TargetUserName": "Domain Users",
+      "SubjectUserName": "itadmin"
+    }
+  },
+  {
+    "Id": 4624,
+    "TimeCreated": "/Date(1797933780000)/",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "-",
+      "TargetUserName": "alice",
+      "LogonType": "3",
+      "IpAddress": "198.51.100.30"
+    }
+  },
+  {
+    "Id": 1102,
+    "TimeCreated": "/Date(1797933810000)/",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "SubjectUserName": "administrator"
+    }
+  },
+  {
+    "TimeCreated": "2026-12-22T10:03:30+00:00",
+    "MachineName": "DC01.corp.example",
+    "Message": "truncated export"
+  },
+  {
+    "Id": 4634,
+    "TimeCreated": "2026-12-22T10:05:00+00:00",
+    "MachineName": "DC01.corp.example",
+    "EventData": {
+      "TargetUserName": "alice"
+    }
+  }
+]
