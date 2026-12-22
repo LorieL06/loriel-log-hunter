@@ -138,12 +138,13 @@ def evaluate_sequence(rule: Rule, events: list[Event]) -> list[Alert]:
             if sum(e.count for e in candidates) < rule.steps[i].min_count:
                 break
             # The latest events that satisfy min_count decide how early the previous step must be.
-            needed, taken = rule.steps[i].min_count, 0
-            for e in reversed(candidates):
-                taken += e.count
-                boundary = e.timestamp
-                if taken >= needed:
-                    break
+            needed, total, start = rule.steps[i].min_count, 0, len(candidates)
+            while total < needed:
+                start -= 1
+                total += candidates[start].count
+            boundary = candidates[start].timestamp
+            if i == last:
+                candidates = candidates[start:]  # only the events that completed the sequence
             used = candidates + used
         else:
             alert = _new_alert(rule, used[0], key)
@@ -197,8 +198,9 @@ class ScanResult:
         return sum(1 for a in self.alerts if a.severity >= severity)
 
 
-def scan(target: Path, rules: list[Rule], log_type: str = "auto",
-         opts: ParseOptions | None = None) -> ScanResult:
+def scan(
+    target: Path, rules: list[Rule], log_type: str = "auto", opts: ParseOptions | None = None
+) -> ScanResult:
     """Parse every file under `target`, run all rules and return the result."""
     opts = opts or ParseOptions()
     engine = Engine(rules)
