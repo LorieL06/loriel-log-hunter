@@ -1,0 +1,126 @@
+{
+  "name": "loriel-log-hunter findings",
+  "versions": {
+    "layer": "4.5",
+    "navigator": "5.1.0"
+  },
+  "domain": "enterprise-attack",
+  "description": "Techniques detected by loriel-log-hunter. Score = number of alerts.",
+  "sorting": 3,
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1070.001",
+      "tactic": "defense-evasion",
+      "score": 1,
+      "color": "#d62828",
+      "comment": "1 alert(s), worst severity critical; rules: LH-WIN-005",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078",
+      "tactic": "initial-access",
+      "score": 2,
+      "color": "#d62828",
+      "comment": "2 alert(s), worst severity critical; rules: LH-AUTH-002, LH-WIN-002",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098",
+      "tactic": "persistence",
+      "score": 2,
+      "color": "#ff6b35",
+      "comment": "2 alert(s), worst severity high; rules: LH-AUTH-007, LH-WIN-004",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110",
+      "tactic": "credential-access",
+      "score": 1,
+      "color": "#ff6b35",
+      "comment": "1 alert(s), worst severity high; rules: LH-WIN-001",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110.001",
+      "tactic": "credential-access",
+      "score": 2,
+      "color": "#ff6b35",
+      "comment": "2 alert(s), worst severity high; rules: LH-AUTH-001",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1136.001",
+      "tactic": "persistence",
+      "score": 2,
+      "color": "#ffb000",
+      "comment": "2 alert(s), worst severity medium; rules: LH-AUTH-006, LH-WIN-003",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1190",
+      "tactic": "initial-access",
+      "score": 3,
+      "color": "#ff6b35",
+      "comment": "3 alert(s), worst severity high; rules: LH-WEB-001, LH-WEB-002, LH-WEB-003",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1548.003",
+      "tactic": "privilege-escalation",
+      "score": 3,
+      "color": "#ff6b35",
+      "comment": "3 alert(s), worst severity high; rules: LH-AUTH-003, LH-AUTH-004, LH-AUTH-005",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1595.002",
+      "tactic": "reconnaissance",
+      "score": 3,
+      "color": "#ffb000",
+      "comment": "3 alert(s), worst severity medium; rules: LH-WEB-004, LH-WEB-005",
+      "enabled": true,
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#ffe766",
+      "#d62828"
+    ],
+    "minValue": 0,
+    "maxValue": 3
+  },
+  "legendItems": [
+    {
+      "label": "info",
+      "color": "#d9d9d9"
+    },
+    {
+      "label": "low",
+      "color": "#ffe766"
+    },
+    {
+      "label": "medium",
+      "color": "#ffb000"
+    },
+    {
+      "label": "high",
+      "color": "#ff6b35"
+    },
+    {
+      "label": "critical",
+      "color": "#d62828"
+    }
+  ],
+  "showTacticRowBackground": true,
+  "selectTechniquesAcrossTactics": true
+}
